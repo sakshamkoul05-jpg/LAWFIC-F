@@ -43,7 +43,7 @@ export default async function CustomerPage({
   const [{ data: customerData }, { data: invoiceData }] = await Promise.all([
     supabase.from("customers").select("*").eq("id", id).maybeSingle(),
     supabase
-      .from("invoices")
+      .from("bills")
       .select("*")
       .eq("customer_id", id)
       .order("created_at", { ascending: false }),

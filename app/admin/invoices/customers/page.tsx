@@ -34,7 +34,7 @@ export default async function CustomersPage({
       .select("*")
       .order("full_name", { ascending: true })
       .limit(LIMIT),
-    supabase.from("invoices").select("id, customer_id, status, total_paise"),
+    supabase.from("bills").select("id, customer_id, status, total_paise"),
   ]);
 
   const customers = (customerData ?? []) as Customer[];

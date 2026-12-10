@@ -18,7 +18,7 @@ export type InvoiceLineKind = "government" | "professional" | "other";
 
 export type InvoiceLine = {
   id: string;
-  invoice_id: string;
+  bill_id: string;
   kind: InvoiceLineKind;
   description: string;
   amount_paise: number;
