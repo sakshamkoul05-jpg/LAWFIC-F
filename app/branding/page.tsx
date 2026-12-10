@@ -8,24 +8,37 @@ import QuoteBuilder from "@/components/branding/QuoteBuilder";
 import Contact from "@/components/branding/Contact";
 import Showreel from "@/components/branding/Showreel";
 import ServiceReel from "@/components/branding/ServiceReel";
+import GrowthSection from "@/components/branding/GrowthSection";
 import Stage from "@/components/branding/Stage";
+import Reveal from "@/components/ui/Reveal";
 import { INTRO_SEEN_SCRIPT, PROCESS, quoteMessage, whatsappHref } from "@/lib/branding";
 
 /**
  * Branding — the studio, laid out the way designers lay out their own
  * portfolios: the claim in big type, then the work as an index you can hover
  * through, a paragraph that reads itself as you scroll, the services as one
- * list, how a project runs, the quote, and a close in reverse colours.
+ * list, the channels businesses ask for by name (Meta ads, Google ads, SEO,
+ * local search), how a project runs, the quote, and a close in reverse
+ * colours.
  *
  * The menu's anchors (#web-apps, #marketing, #photoshoot, #leads, #saas, #work,
- * #quote and the older #static-site, #apps, #advertising …) all still land.
+ * #quote and the older #static-site, #apps, #advertising …) all still land,
+ * as do the channel anchors on the growth section (#meta-ads, #google-ads,
+ * #seo, #local-search).
  */
 
 export const metadata: Metadata = {
   title: "Branding — websites, apps, marketing, photoshoots and SaaS",
   description:
-    "Websites and Android/iOS apps, digital marketing, brand photoshoots, lead generation and custom software — from the team behind lawfic.pro. See the apps and sites we have shipped and get a quote on WhatsApp.",
+    "Websites and Android/iOS apps, Meta and Google ads, SEO, brand photoshoots, lead generation and custom software — from the team behind lawfic.pro. See the apps and sites we have shipped and get a quote on WhatsApp.",
   alternates: { canonical: "/branding" },
+  openGraph: {
+    title: "LAWFIC Studio — websites, apps, ads and SEO",
+    description:
+      "Meta ads, Google ads, SEO, websites, apps, photoshoots and software — the studio inside LAWFIC. See the work and get a quote on WhatsApp.",
+    url: "/branding",
+    type: "website",
+  },
 };
 
 const WRAP = "mx-auto max-w-[1440px] px-5 sm:px-10";
@@ -58,7 +71,9 @@ export default function BrandingPage() {
       <ServiceReel />
 
       <section className={`${WRAP} pb-28 pt-28 sm:pb-36 sm:pt-36`}>
-        <h2 className={BIG}>What we do</h2>
+        <Reveal y={20}>
+          <h2 className={BIG}>What we do</h2>
+        </Reveal>
         <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <p className="max-w-[44ch] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-relaxed text-muted">
             Websites, apps, marketing, photography, lead generation and software. One of these or several together, and every
@@ -81,17 +96,24 @@ export default function BrandingPage() {
         </div>
       </section>
 
+      {/* the channels businesses ask for by name — Meta ads, Google ads, SEO */}
+      <GrowthSection />
+
       <section className="border-t border-border">
         <div className={`${WRAP} py-24 sm:py-32`}>
-          <h2 className={BIG}>How a project runs</h2>
+          <Reveal y={20}>
+            <h2 className={BIG}>How a project runs</h2>
+          </Reveal>
           <ol className="mt-12 grid gap-px overflow-hidden border-y border-border bg-border sm:grid-cols-2 lg:grid-cols-5">
             {PROCESS.map((p, i) => (
-              <li key={p.title} className="bg-background py-8 pr-6 sm:px-6 lg:first:pl-0">
-                <span className="block text-[clamp(2.5rem,4vw,3.5rem)] font-medium leading-none tracking-[-0.05em] text-subtle tabular-nums">
-                  {i + 1}
-                </span>
-                <h3 className="mt-8 text-[18px] font-medium tracking-[-0.02em] text-foreground">{p.title}</h3>
-                <p className="mt-2 max-w-[30ch] text-[14.5px] leading-relaxed text-muted">{p.line}</p>
+              <li key={p.title} className="group bg-background py-8 pr-6 sm:px-6 lg:first:pl-0">
+                <Reveal delay={i * 0.07} y={14}>
+                  <span className="block text-[clamp(2.5rem,4vw,3.5rem)] font-medium leading-none tracking-[-0.05em] text-subtle tabular-nums transition-colors duration-300 group-hover:text-foreground">
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-8 text-[18px] font-medium tracking-[-0.02em] text-foreground">{p.title}</h3>
+                  <p className="mt-2 max-w-[30ch] text-[14.5px] leading-relaxed text-muted">{p.line}</p>
+                </Reveal>
               </li>
             ))}
           </ol>
@@ -100,7 +122,9 @@ export default function BrandingPage() {
 
       <section id="quote" className="scroll-mt-24 border-t border-border bg-surface/50">
         <div className={`${WRAP} py-24 sm:py-32`}>
-          <h2 className={BIG}>Tell us what you need</h2>
+          <Reveal y={20}>
+            <h2 className={BIG}>Tell us what you need</h2>
+          </Reveal>
           <p className="mt-4 max-w-[52ch] text-[15.5px] leading-relaxed text-muted">
             Choose what fits and the message writes itself. It opens in WhatsApp ready to send, and we reply with questions and a written
             quote.
