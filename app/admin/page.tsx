@@ -4,6 +4,7 @@ import { formatPaise } from "@/lib/money";
 import { orderTotalPaise, type OrderStatus, type ServiceOrder } from "@/lib/orders";
 import { getService } from "@/lib/services";
 import { createClient } from "@/lib/supabase/server";
+import { Locked } from "./guard";
 import OrderRow from "./OrderRow";
 
 export const metadata: Metadata = { title: "Back office", robots: { index: false, follow: false } };
@@ -86,6 +87,23 @@ export default async function AdminPage() {
     <>
       <section className="border-b border-line bg-ink-2">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+          <nav className="mb-6 flex flex-wrap gap-2" aria-label="Back office">
+            <span className="rounded-full bg-brass px-4 py-1.5 text-[13px] font-medium text-ink">
+              Orders
+            </span>
+            <Link
+              href="/admin/invoices"
+              className="rounded-full border border-line-2 px-4 py-1.5 text-[13px] text-ash transition-colors hover:border-line-3 hover:text-bone"
+            >
+              Invoices
+            </Link>
+            <Link
+              href="/admin/invoices/customers"
+              className="rounded-full border border-line-2 px-4 py-1.5 text-[13px] text-ash transition-colors hover:border-line-3 hover:text-bone"
+            >
+              Customers
+            </Link>
+          </nav>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="label text-brass">Back office</p>
@@ -140,27 +158,5 @@ function Stat({ label, value }: { label: string; value: string }) {
       <dt className="label text-slate">{label}</dt>
       <dd className="mt-1.5 font-mono text-[18px] text-bone tnum">{value}</dd>
     </div>
-  );
-}
-
-function Locked({ title, body, signIn }: { title: string; body: string; signIn?: boolean }) {
-  return (
-    <section className="grain relative min-h-[70vh] overflow-hidden">
-      <div className="relative z-2 mx-auto max-w-6xl px-5 py-24 sm:px-8">
-        <p className="label text-brass">Back office</p>
-        <h1 className="mt-6 font-display text-[clamp(28px,4vw,40px)] leading-[1.1] text-bone">
-          {title}
-        </h1>
-        <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-ash">{body}</p>
-        {signIn && (
-          <Link
-            href="/login?next=/admin"
-            className="mt-8 inline-block rounded-full bg-brass px-6 py-3 text-sm font-medium text-ink transition-colors hover:bg-brass-hi"
-          >
-            Sign in
-          </Link>
-        )}
-      </div>
-    </section>
   );
 }
