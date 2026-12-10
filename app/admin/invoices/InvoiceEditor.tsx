@@ -19,12 +19,16 @@ import {
   type ServiceKey,
   type TaxMode,
 } from "@/lib/studio-invoice";
-import { deleteInvoice, saveInvoice } from "./actions";
+import { deleteInvoice, deleteService, saveFolder, saveInvoice, saveService, type FolderKind } from "./actions";
 
 /**
  * The invoice editor: every word on the bill is a field on the left, and the
  * bill on the right redraws as you type. Print opens the browser's print
  * dialog with just the A4 sheet in it — choose "Save as PDF" there for a file.
+ *
+ * The Service section also carries the services LAWFIC offers: "Add service"
+ * writes one to the list and puts it on the bill in the same move, so the
+ * next invoice for the same work starts from a saved name and price.
  */
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap";
@@ -73,19 +77,35 @@ export default function InvoiceEditor({
   initial,
   canSave,
   saveBlockedReason,
+  folders = [],
+  services = [],
+  initialFolderId = null,
+  foldersMissing = false,
+  servicesMissing = false,
 }: {
   id: string | null;
   initial: InvoiceData;
   canSave: boolean;
   saveBlockedReason?: string;
+  folders?: { id: string; name: string; kind: FolderKind }[];
+  services?: { id: string; name: string; ratePaise: number }[];
+  initialFolderId?: string | null;
+  /** The folders or services tables do not exist yet — the migration has not been run. */
+  foldersMissing?: boolean;
+  servicesMissing?: boolean;
 }) {
   const router = useRouter();
   const [d, setD] = useState<InvoiceData>(initial);
+  const [folderId, setFolderId] = useState<string | null>(initialFolderId);
   const [savedJson, setSavedJson] = useState(id ? JSON.stringify(initial) : "");
+  const [savedFolderId, setSavedFolderId] = useState<string | null>(initialFolderId);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [pending, start] = useTransition();
   const [tab, setTab] = useState<"form" | "preview">("form");
-  const dirty = JSON.stringify(d) !== savedJson;
+  const [showServiceForm, setShowServiceForm] = useState(false);
+  const [newService, setNewService] = useState({ name: "", rate: "" });
+  const [newFolder, setNewFolder] = useState({ name: "", kind: "customer" as FolderKind });
+  const dirty = JSON.stringify(d) !== savedJson || folderId !== savedFolderId;
   const t = useMemo(() => totals(d), [d]);
 
   const set = <K extends keyof InvoiceData>(k: K, v: InvoiceData[K]) => setD((cur) => ({ ...cur, [k]: v }));
@@ -125,16 +145,64 @@ export default function InvoiceEditor({
   const save = () =>
     start(async () => {
       setMsg(null);
-      const r = await saveInvoice(id, d);
+      const r = await saveInvoice(id, d, folderId);
       if (!r.ok) {
         setMsg({ tone: "err", text: r.error });
         return;
       }
       setSavedJson(JSON.stringify(d));
+      setSavedFolderId(folderId);
       setMsg({ tone: "ok", text: "Saved." });
       if (!id) router.replace(`/admin/invoices/${r.id}`);
       else router.refresh();
     });
+
+  /* ── folders: pick one, or make one without leaving the bill ── */
+  const createFolder = (name: string, kind: FolderKind) =>
+    start(async () => {
+      setMsg(null);
+      const r = await saveFolder(null, name, kind);
+      if (!r.ok) {
+        setMsg({ tone: "err", text: r.error });
+        return;
+      }
+      setFolderId(r.id);
+      router.refresh();
+    });
+
+  /* ── the services offered ── */
+  const addServiceToBill = (name: string, ratePaise: number) => {
+    setD((cur) => ({
+      ...cur,
+      items: [...cur.items, { id: newId(), title: name, qty: 1, rate: Math.round(ratePaise) / 100 }],
+    }));
+    setMsg({ tone: "ok", text: `“${name}” added to Items and price.` });
+  };
+
+  const addNewService = (name: string, rateRupees: number) =>
+    start(async () => {
+      setMsg(null);
+      const r = await saveService(null, name, rateRupees);
+      if (!r.ok) {
+        setMsg({ tone: "err", text: r.error });
+        return;
+      }
+      /* Only a service that saved clears the form — a rejected name or price
+         stays on screen with the error, so it can be corrected, not retyped. */
+      setNewService({ name: "", rate: "" });
+      setShowServiceForm(false);
+      addServiceToBill(r.name, r.ratePaise);
+      router.refresh();
+    });
+
+  const removeService = (svc: { id: string; name: string }) => {
+    if (!window.confirm(`Remove “${svc.name}” from your services list? Invoices that already use it are not changed.`)) return;
+    start(async () => {
+      const r = await deleteService(svc.id);
+      if (!r.ok) setMsg({ tone: "err", text: r.error ?? "Could not remove the service." });
+      else router.refresh();
+    });
+  };
 
   const remove = () => {
     if (!id || !window.confirm(`Delete invoice ${d.number}? This cannot be undone.`)) return;
@@ -184,6 +252,16 @@ export default function InvoiceEditor({
     if (doc.readyState === "complete") setTimeout(go, 300);
     else frame.onload = () => setTimeout(go, 300);
   };
+
+  /* ?print=1 — the "PDF" link in the invoice list opens the bill and brings
+     the print dialog up by itself, so one click reaches Save as PDF. */
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("print") !== "1") return;
+    const timer = setTimeout(() => print(), 700);
+    return () => clearTimeout(timer);
+    // The first render's print is the sheet on screen; nothing it reads changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* ── the scaled preview ── */
   const box = useRef<HTMLDivElement>(null);
@@ -296,7 +374,175 @@ export default function InvoiceEditor({
                 Use the standard “{servicePreset(d.service).label}” list of inclusions
               </button>
             )}
+
+            {/* the services LAWFIC offers, saved once and put on any bill */}
+            <div className="mt-1 border-t border-border pt-3">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-[12.5px] font-medium text-muted-foreground">Services you offer</h3>
+                {!servicesMissing && (
+                  <button type="button" onClick={() => setShowServiceForm((v) => !v)} className={small}>
+                    {showServiceForm ? "Close" : "+ Add service"}
+                  </button>
+                )}
+              </div>
+
+              {servicesMissing ? (
+                <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">
+                  The services list needs one table that isn’t set up yet — run{" "}
+                  <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px]">supabase/migrations/20261210090000_invoice_folders_services.sql</code>{" "}
+                  in Supabase. Bills can still be written by hand below.
+                </p>
+              ) : (
+                <>
+                  {services.length === 0 && !showServiceForm && (
+                    <p className="mt-2 text-[12.5px] text-muted-foreground">
+                      Nothing saved yet. Add the services you offer with their usual price, and every invoice starts from a saved name and rate.
+                    </p>
+                  )}
+                  {services.length > 0 && (
+                    <ul className="mt-2 grid gap-1.5">
+                      {services.map((s) => (
+                        <li key={s.id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5">
+                          <span className="min-w-0 flex-1 truncate text-[13px] text-foreground" title={s.name}>
+                            {s.name}
+                          </span>
+                          <span className="whitespace-nowrap text-[12.5px] text-muted-foreground">{formatINR(s.ratePaise)}</span>
+                          <button
+                            type="button"
+                            onClick={() => addServiceToBill(s.name, s.ratePaise)}
+                            className="rounded-lg border border-border px-2.5 py-1 text-[12px] text-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                          >
+                            Add to bill
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${s.name} from the services list`}
+                            onClick={() => removeService(s)}
+                            className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                          >
+                            ✕
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {showServiceForm && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const name = newService.name.trim();
+                        if (!name) return;
+                        addNewService(name, num(newService.rate));
+                      }}
+                      className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px_auto]"
+                    >
+                      <Field label="Service name">
+                        <input
+                          autoFocus
+                          value={newService.name}
+                          onChange={(e) => setNewService((s) => ({ ...s, name: e.target.value }))}
+                          placeholder="GST registration"
+                          maxLength={120}
+                          className={input}
+                        />
+                      </Field>
+                      <Field label="Price (₹)">
+                        <input
+                          value={newService.rate}
+                          onChange={(e) => setNewService((s) => ({ ...s, rate: e.target.value }))}
+                          placeholder="18000"
+                          inputMode="decimal"
+                          className={input}
+                        />
+                      </Field>
+                      <div className="flex items-end gap-2 pb-0.5">
+                        <button
+                          type="submit"
+                          disabled={pending || !newService.name.trim()}
+                          className="rounded-lg bg-primary px-3.5 py-2 text-[12.5px] font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+                        >
+                          Save & add to bill
+                        </button>
+                        <button type="button" onClick={() => setShowServiceForm(false)} className="py-2 text-[12.5px] text-muted-foreground hover:text-foreground">
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </>
+              )}
+            </div>
           </Section>
+
+          {!foldersMissing && (
+            <Section title="Folder">
+              <Field label="Keep this bill in">
+                <select value={folderId ?? ""} onChange={(e) => setFolderId(e.target.value || null)} className={input}>
+                  <option value="">No folder</option>
+                  {folders.filter((f) => f.kind === "customer").length > 0 && (
+                    <optgroup label="Customer folders">
+                      {folders
+                        .filter((f) => f.kind === "customer")
+                        .map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  )}
+                  {folders.filter((f) => f.kind === "brand").length > 0 && (
+                    <optgroup label="Brand folders">
+                      {folders
+                        .filter((f) => f.kind === "brand")
+                        .map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  )}
+                </select>
+              </Field>
+              {folders.length === 0 && (
+                <p className="text-[12.5px] text-muted-foreground">No folders yet — make one below so this client’s bills stay together.</p>
+              )}
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px_auto]">
+                <Field label="New folder name">
+                  <input
+                    value={newFolder.name}
+                    onChange={(e) => setNewFolder((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="MV HOMES"
+                    maxLength={60}
+                    className={input}
+                  />
+                </Field>
+                <Field label="Folder for">
+                  <select
+                    value={newFolder.kind}
+                    onChange={(e) => setNewFolder((f) => ({ ...f, kind: e.target.value as FolderKind }))}
+                    className={input}
+                  >
+                    <option value="customer">A customer</option>
+                    <option value="brand">A brand</option>
+                  </select>
+                </Field>
+                <div className="pb-0.5">
+                  <button
+                    type="button"
+                    disabled={pending || !newFolder.name.trim()}
+                    onClick={() => {
+                      createFolder(newFolder.name.trim(), newFolder.kind);
+                      setNewFolder((f) => ({ ...f, name: "" }));
+                    }}
+                    className={`${small} h-[38px]`}
+                  >
+                    Create & select
+                  </button>
+                </div>
+              </div>
+            </Section>
+          )}
 
           <Section title="Invoice">
             <div className="grid gap-3 sm:grid-cols-2">

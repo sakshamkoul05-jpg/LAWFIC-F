@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminGate } from "../../AdminGate";
 import InvoiceEditor from "../InvoiceEditor";
-import { gate, normalise, todayIST } from "../load";
+import { gate, loadFolders, loadServices, normalise, todayIST } from "../load";
 
 export const metadata: Metadata = { title: "Invoice", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
   const { id } = await params;
   const { data } = /^[0-9a-f-]{36}$/i.test(id)
-    ? await g.supabase.from("studio_invoices").select("id, number, issue_date, data").eq("id", id).maybeSingle()
+    ? await g.supabase.from("studio_invoices").select("id, number, issue_date, data, folder_id").eq("id", id).maybeSingle()
     : { data: null };
 
   if (!data) {
@@ -29,6 +29,21 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
     );
   }
 
+  const { folders, missing: foldersMissing } = await loadFolders(g.supabase);
+  const { services, missing: servicesMissing } = await loadServices(g.supabase);
+
   const initial = normalise(data.data ?? {}, data.number as string, (data.issue_date as string) ?? todayIST());
-  return <InvoiceEditor key={data.id as string} id={data.id as string} initial={initial} canSave />;
+  return (
+    <InvoiceEditor
+      key={data.id as string}
+      id={data.id as string}
+      initial={initial}
+      canSave
+      folders={folders}
+      services={services}
+      initialFolderId={(data.folder_id as string | null) ?? null}
+      foldersMissing={foldersMissing}
+      servicesMissing={servicesMissing}
+    />
+  );
 }
