@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import ClassicHomePage from "@/components/classic/ClassicHomePage";
+import HeartfeltHomePage from "@/components/classic/HeartfeltHomePage";
 import PersonalizedHero from "@/components/classic/PersonalizedHero";
 import TrackRecommendations from "@/components/classic/TrackRecommendations";
 import { isCompleteProfile, type UserProfile } from "@/lib/profile";
 
 /**
- * The homepage now always renders the Classic (client-approved) layout.
- * When the user is signed in and has completed onboarding, a personalised
- * hero banner is layered on top that greets them by name and surfaces the
- * fastest routes for their exam/job track.
+ * The homepage renders the "Heartfelt" layout — a rebuild of the lawfic.pro
+ * homepage that was live on the morning of 10 Dec 2026, before the Sept 2026
+ * redesign was deployed. When the user is signed in and has completed
+ * onboarding, a personalised hero banner is layered on top that greets them
+ * by name and surfaces the fastest routes for their exam/job track.
  */
 export default function Home() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -32,7 +33,7 @@ export default function Home() {
     <>
       {profile && <PersonalizedHero profile={profile} />}
       <TrackRecommendations />
-      <ClassicHomePage />
+      <HeartfeltHomePage />
     </>
   );
 }
