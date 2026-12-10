@@ -157,7 +157,7 @@ export async function updateCustomer(formData: FormData) {
 
   revalidatePath("/admin/invoices/customers");
   revalidatePath(`/admin/invoices/customers/${customerId}`);
-  return { ok: true };
+  return { ok: true, id: customerId };
 }
 
 export async function createInvoice(formData: FormData) {

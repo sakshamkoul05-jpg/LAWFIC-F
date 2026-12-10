@@ -14,7 +14,6 @@ import { InvoiceStatusPill } from "../InvoiceBits";
 import InvoiceActions from "./InvoiceActions";
 import InvoiceEditForm from "./InvoiceEditForm";
 
-export const metadata: Metadata = { title: "Bill", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/admin/invoices/[id]">): Promise<Metadata> {

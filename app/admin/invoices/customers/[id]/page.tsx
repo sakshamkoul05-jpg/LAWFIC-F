@@ -7,7 +7,6 @@ import { getStaffClient, Locked } from "../../../guard";
 import { InvoiceStatusPill } from "../../InvoiceBits";
 import CustomerForm from "../CustomerForm";
 
-export const metadata: Metadata = { title: "Customer", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({

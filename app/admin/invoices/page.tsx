@@ -46,7 +46,7 @@ export default async function InvoicesPage({
   const sp = (await searchParams) ?? {};
   const q = (sp.q ?? "").trim();
   const status: "all" | InvoiceStatus =
-    sp.status === "all" || (INVOICE_STATUSES as string[]).includes(sp.status ?? "")
+    sp.status === "all" || ([...INVOICE_STATUSES] as string[]).includes(sp.status ?? "")
       ? (sp.status as "all" | InvoiceStatus)
       : "all";
 
