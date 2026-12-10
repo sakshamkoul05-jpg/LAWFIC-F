@@ -662,3 +662,32 @@
   transform: scale(1.08);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
+
+/* ============================================================
+   Classic homepage scope — pre-redesign brand tokens
+   ============================================================ */
+
+/*
+ * The "/" homepage was rolled back to its pre-redesign
+ * (8373b28) implementation, which was designed against the old
+ * brand tokens. The redesign redefined --brand-* globally, so
+ * the old values are restored ONLY inside .classic-home-scope
+ * (the homepage root). Specificity (0,2,0) beats the theme
+ * rules (0,1,0), and nothing outside the homepage is affected.
+ * Only the brand family differed materially; bg/surface/fg/
+ * muted/border/success are near-identical between old and new.
+ */
+:root .classic-home-scope,
+[data-theme="light"] .classic-home-scope {
+  --brand: #a8790a;
+  --brand-hover: #8d6407;
+  --brand-light: #f5e6c8;
+  --brand-lighter: #faf3e5;
+}
+
+[data-theme="dark"] .classic-home-scope {
+  --brand: #d4af37;
+  --brand-hover: #e0c25a;
+  --brand-light: rgba(212, 175, 55, 0.14);
+  --brand-lighter: rgba(212, 175, 55, 0.08);
+}
