@@ -116,6 +116,31 @@
 }
 
 /* ============================================================
+   Admin tokens — the back office still uses these names
+   ============================================================ */
+
+/*
+ * The admin pages (app/admin) predate the redesign and use ink / bone /
+ * brass / line / rust classes. Those names were never defined in this
+ * file, so the whole back office rendered without its intended colours.
+ * They alias the current dark palette, so the admin keeps its dark look
+ * in either theme. Values are the dark theme's own, not a new palette.
+ */
+@theme {
+  --color-ink: #0a0a0c;
+  --color-ink-2: #111113;
+  --color-bone: #ededf0;
+  --color-ash: #a1a1aa;
+  --color-brass: #c9a84c;
+  --color-brass-hi: #d4b85e;
+  --color-brass-lo: rgba(201, 168, 76, 0.35);
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-2: rgba(255, 255, 255, 0.12);
+  --color-line-3: rgba(255, 255, 255, 0.16);
+  --color-rust: #f87171;
+}
+
+/* ============================================================
    Base layer
    ============================================================ */
 

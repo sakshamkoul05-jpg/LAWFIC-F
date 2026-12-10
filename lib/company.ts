@@ -57,9 +57,10 @@ export const company: CompanyFacts = {
   gstin: null,
   registeredAddress: null,
   officeAddress: null,
-  supportEmail: null,
-  supportPhone: null,
-  whatsapp: null,
+  // Published on lawfic.pro/contact (verified live 10 Dec 2026).
+  supportEmail: "royalmember@lawfic.pro",
+  supportPhone: "+91 98825 75996",
+  whatsapp: "+91 98825 75996",
   grievanceOfficer: null,
   foundedYear: null,
   // ────────────────────────────────────────────────────────────────────────
