@@ -627,3 +627,191 @@ export function SaasMock() {
     </Stage>
   );
 }
+
+/* ── 7. CRM ────────────────────────────────────────────────────────────── */
+
+const PIPELINE = [
+  {
+    stage: "New",
+    dot: "#B7791F",
+    deals: [
+      { name: "A. Kumar", work: "Business website", amt: "₹45,000", src: "WhatsApp" },
+      { name: "Sunrise Café", work: "Social media", amt: "₹18,000", src: "Meta ad" },
+    ],
+  },
+  {
+    stage: "Quoted",
+    dot: "#1D4ED8",
+    deals: [
+      { name: "Guleri", work: "SEO · 3 months", amt: "₹12,000/mo", src: "Google" },
+      { name: "R. Sethi", work: "Logo & brand", amt: "₹22,000", src: "Referral" },
+    ],
+  },
+  {
+    stage: "Won",
+    dot: "#047857",
+    deals: [{ name: "Korahouse", work: "Booking system", amt: "₹60,000", src: "Website" }],
+  },
+];
+
+export function CrmMock() {
+  const reduced = !!useReducedMotion();
+  const loop = useLoop();
+  return (
+    <Stage bg="linear-gradient(135deg,#FFF7E8 0%,#EAF1FF 100%)">
+      <div className="absolute inset-[3cqw] flex flex-col overflow-hidden rounded-[1.4cqw] bg-white shadow-[0_1.5cqw_4cqw_-2cqw_rgba(0,0,0,0.22)]">
+        {/* board header */}
+        <div className="flex items-center justify-between border-b border-[#eef0f3] px-[2cqw] py-[1.4cqw]">
+          <p className="text-[1.8cqw] font-semibold tracking-[-0.02em] text-[#111]">Pipeline</p>
+          <span className="h-[2.6cqw] w-[16cqw] rounded-full bg-[#f1f3f6]" />
+        </div>
+
+        {/* the stage the highlighted deal sits in — slides across on a loop */}
+        <div className="mx-[2cqw] mt-[1.4cqw] flex">
+          {PIPELINE.map((p) => (
+            <span key={p.stage} className="flex flex-1 items-center justify-center gap-[0.6cqw] text-[1.25cqw] text-[#555]">
+              <span className="size-[0.9cqw] rounded-full" style={{ background: p.dot }} />
+              {p.stage}
+              <span className="text-[#999]">{p.deals.length}</span>
+            </span>
+          ))}
+        </div>
+        <div className="relative mx-[2cqw] mt-[0.8cqw] h-[0.7cqw] rounded-full bg-[#f1f3f6]">
+          <motion.span
+            className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-[#2F6BFF]"
+            {...loop(
+              { x: ["0%", "100%", "200%", "100%", "0%"] },
+              { duration: 7, times: [0, 0.25, 0.5, 0.75, 1], ease: [0.22, 1, 0.36, 1] },
+            )}
+          />
+        </div>
+
+        {/* the three columns */}
+        <div className="grid flex-1 grid-cols-3 gap-[1.6cqw] p-[2cqw]">
+          {PIPELINE.map((col, ci) => (
+            <div key={col.stage} className="rounded-[1cqw] bg-[#f7f8fa] p-[1.2cqw]">
+              <div className="flex items-center justify-between">
+                <span className="text-[1.2cqw] font-semibold text-[#444]">{col.stage}</span>
+                <span className="rounded-full bg-white px-[0.9cqw] py-[0.2cqw] text-[1cqw] text-[#888] shadow-sm">
+                  {col.deals.length}
+                </span>
+              </div>
+              {col.deals.map((d, i) => (
+                <motion.div
+                  key={d.name}
+                  className="mt-[1.1cqw] rounded-[0.8cqw] border border-[#eceef2] bg-white p-[1.1cqw] shadow-[0_0.5cqw_1.2cqw_-0.6cqw_rgba(0,0,0,0.2)]"
+                  initial={{ opacity: 0, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.15 * (ci * 2 + i), duration: 0.45 }}
+                >
+                  <div className="flex items-baseline justify-between gap-[0.8cqw]">
+                    <span className="truncate text-[1.25cqw] font-semibold text-[#111]">{d.name}</span>
+                    <span className="shrink-0 text-[1.15cqw] font-medium tabular-nums text-[#111]">{d.amt}</span>
+                  </div>
+                  <p className="mt-[0.4cqw] truncate text-[1.05cqw] text-[#777]">{d.work}</p>
+                  <span className="mt-[0.8cqw] inline-block rounded-full bg-[#f1f3f6] px-[0.9cqw] py-[0.25cqw] text-[0.95cqw] text-[#666]">
+                    {d.src}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </Stage>
+  );
+}
+
+/* ── 8. Reviews ────────────────────────────────────────────────────────── */
+
+const QR_ROWS = ["1110111", "1000101", "1011101", "0001000", "1101011", "1000010", "1110111"];
+
+function Star({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <path fill="#F5B301" d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2Z" />
+    </svg>
+  );
+}
+
+export function ReviewsMock() {
+  const reduced = !!useReducedMotion();
+  const loop = useLoop();
+  return (
+    <Stage bg="linear-gradient(135deg,#FFF1F4 0%,#FFF7E6 100%)">
+      {/* the ask, on a phone */}
+      <Phone style={{ left: "7cqw", top: "4cqw", width: "27cqw" }}>
+        <div className="px-[1.8cqw] pt-[2.2cqw] text-center">
+          <p className="text-[1.5cqw] font-semibold text-[#111]">Your Café</p>
+          <p className="mt-[0.7cqw] text-[1.25cqw] text-[#666]">How was your visit today?</p>
+          <div className="mt-[1.8cqw] flex justify-center gap-[0.9cqw]">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <motion.span key={i} initial={reduced ? { scale: 1, opacity: 1 } : { scale: 0.6, opacity: 0.3 }} {...loop({ scale: [0.6, 1.18, 1], opacity: [0.3, 1, 1] }, { duration: 3, delay: i * 0.2, repeatDelay: 2.2, times: [0, 0.3, 0.5] })}>
+                <Star className="size-[4cqw]" />
+              </motion.span>
+            ))}
+          </div>
+          <div className="mt-[1.8cqw] rounded-[0.8cqw] border border-[#eee] bg-[#fafafa] p-[1.1cqw] text-left">
+            <Bar w="90%" className="bg-[#e4e4e4]" />
+            <span className="mt-[0.7cqw] block">
+              <Bar w="65%" className="bg-[#e4e4e4]" />
+            </span>
+          </div>
+          <motion.div
+            className="mt-[1.4cqw] rounded-[0.8cqw] bg-[#1a73e8] py-[1cqw] text-[1.3cqw] font-semibold text-white"
+            {...loop({ scale: [1, 1, 0.96, 1, 1] }, { duration: 3.4, times: [0, 0.62, 0.65, 0.68, 1] })}
+          >
+            Post to Google
+          </motion.div>
+        </div>
+      </Phone>
+
+      {/* the reply draft */}
+      <div className="absolute left-[40cqw] top-[7cqw] w-[33cqw] rounded-[1.6cqw] bg-white p-[2cqw] shadow-[0_2cqw_5cqw_-2cqw_rgba(140,60,60,0.28)]">
+        <div className="flex items-center justify-between">
+          <p className="text-[1.6cqw] font-semibold tracking-[-0.02em] text-[#111]">Needs a reply</p>
+          <span className="rounded-full bg-[#FEF3C7] px-[1cqw] py-[0.3cqw] text-[1.05cqw] font-medium text-[#B7791F]">1 new</span>
+        </div>
+        <div className="mt-[1.4cqw] rounded-[1cqw] border border-[#f0f0f0] bg-[#fafafa] p-[1.4cqw]">
+          <div className="flex gap-[0.3cqw]">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Star key={i} className="size-[1.7cqw]" />
+            ))}
+          </div>
+          <p className="mt-[0.8cqw] text-[1.2cqw] leading-snug text-[#333]">“Work delivered on time and the team explained everything clearly.”</p>
+          <p className="mt-[0.5cqw] text-[1.05cqw] text-[#999]">Example customer · just now</p>
+        </div>
+        <p className="mt-[1.3cqw] text-[1.05cqw] text-[#888]">Suggested reply</p>
+        <motion.div
+          className="mt-[0.6cqw] rounded-[1cqw] border border-[#e6f4ea] bg-[#f0f9f3] p-[1.2cqw] text-[1.2cqw] leading-snug text-[#1e5631]"
+          initial={{ opacity: 0, y: 6 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5, duration: 0.5 }}
+        >
+          Thank you — it was a pleasure working with you. See you again soon.
+          <span className="mt-[1cqw] block w-fit rounded-full bg-[#0F9D58] px-[1.4cqw] py-[0.5cqw] font-semibold text-white">
+            Approve & post
+          </span>
+        </motion.div>
+      </div>
+
+      {/* the QR that asks every customer */}
+      <div className="absolute left-[76cqw] top-[24cqw] flex w-[19cqw] items-center gap-[1.4cqw] rounded-[1.6cqw] bg-[#141414] p-[1.6cqw] shadow-[0_2cqw_5cqw_-2cqw_rgba(0,0,0,0.4)]">
+        <span className="grid shrink-0 grid-cols-7 gap-[0.25cqw] rounded-[0.6cqw] bg-white p-[0.7cqw]">
+          {QR_ROWS.flatMap((row, r) =>
+            row.split("").map((cell, c) => (
+              <span key={`${r}-${c}`} className="size-[0.7cqw]" style={{ background: cell === "1" ? "#141414" : "transparent" }} />
+            )),
+          )}
+        </span>
+        <span className="text-[1.15cqw] leading-snug text-white/85">
+          Scan to
+          <br />
+          leave a review
+        </span>
+      </div>
+    </Stage>
+  );
+}

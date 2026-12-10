@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { ServiceId } from "@/lib/branding";
 import QuoteButton from "./QuoteButton";
 import Reel, { REEL_CARD_W, ReelSide } from "./Reel";
-import { LeadsMock, MetaAdsMock, PhotoMock, SaasMock, SearchMock, SocialMock } from "./ServiceMocks";
+import { CrmMock, LeadsMock, MetaAdsMock, PhotoMock, ReviewsMock, SaasMock, SearchMock, SocialMock } from "./ServiceMocks";
 
 /**
  * Everything beyond websites, shown the way the websites are: a pinned reel
@@ -58,6 +58,20 @@ const ITEMS: Item[] = [
     line: "Dashboards, bookings, billing and staff tools, built on the same stack that runs lawfic.pro.",
     service: "saas",
     mock: <SaasMock />,
+  },
+  {
+    kind: "CRM",
+    title: "Every lead in one place",
+    line: "A pipeline your team actually uses — imported from sheets and WhatsApp, with reminders so nothing goes cold.",
+    service: "crm",
+    mock: <CrmMock />,
+  },
+  {
+    kind: "Reviews",
+    title: "Reviews that arrive on their own",
+    line: "A link and QR on every bill, requests after each job, and replies drafted for you to approve.",
+    service: "reviews",
+    mock: <ReviewsMock />,
   },
 ];
 

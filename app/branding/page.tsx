@@ -9,6 +9,7 @@ import Contact from "@/components/branding/Contact";
 import Showreel from "@/components/branding/Showreel";
 import ServiceReel from "@/components/branding/ServiceReel";
 import GrowthSection from "@/components/branding/GrowthSection";
+import KineticBand from "@/components/branding/KineticBand";
 import Stage from "@/components/branding/Stage";
 import Reveal from "@/components/ui/Reveal";
 import { INTRO_SEEN_SCRIPT, PROCESS, quoteMessage, whatsappHref } from "@/lib/branding";
@@ -98,6 +99,9 @@ export default function BrandingPage() {
 
       {/* the channels businesses ask for by name — Meta ads, Google ads, SEO */}
       <GrowthSection />
+
+      {/* the loud bit: everything the studio does, sliding past sideways */}
+      <KineticBand />
 
       <section className="border-t border-border">
         <div className={`${WRAP} py-24 sm:py-32`}>

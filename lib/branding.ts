@@ -12,7 +12,7 @@
 
 import { company } from "./company.ts";
 
-export type ServiceId = "web" | "marketing" | "photoshoot" | "leads" | "saas";
+export type ServiceId = "web" | "marketing" | "photoshoot" | "leads" | "saas" | "crm" | "reviews";
 
 export type StudioService = {
   id: ServiceId;
@@ -86,6 +86,32 @@ export const STUDIO_SERVICES: StudioService[] = [
       "Booking, billing and inventory systems",
       "Role-based access for staff",
       "Built on the same stack that runs lawfic.pro",
+    ],
+  },
+  {
+    id: "crm",
+    anchor: "crm",
+    name: "CRM setup",
+    line: "Every lead, customer and follow-up in one place — set up, moved in, and taught to your team.",
+    includes: [
+      "Pipeline built around how you actually sell, not a template",
+      "Contacts imported from sheets, WhatsApp exports and your old tool",
+      "Follow-up reminders so no enquiry is left to go cold",
+      "Reports on where work comes from and what closes",
+      "Hosted for you, or set up inside the tool you already pay for",
+    ],
+  },
+  {
+    id: "reviews",
+    anchor: "reviews",
+    name: "Reviews & reputation",
+    line: "Asked for at the right moment, answered well, and shown where buyers actually look.",
+    includes: [
+      "A review link and QR on every bill, message and visit",
+      "Automatic requests by WhatsApp and email after each job",
+      "Replies drafted for Google and Facebook, ready to approve",
+      "Unhappy feedback caught privately, before it is posted",
+      "Your best reviews displayed on the website and socials",
     ],
   },
 ];
