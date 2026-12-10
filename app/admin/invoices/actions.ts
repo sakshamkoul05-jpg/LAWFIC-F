@@ -195,7 +195,7 @@ export async function createInvoice(formData: FormData) {
 
   const orderId = clean(formData.get("orderId"));
 
-  const { data, error } = await supabase.rpc("create_invoice", {
+  const { data, error } = await supabase.rpc("create_bill", {
     p_customer_id: customerId,
     p_order_id: orderId,
     p_lines: lines.data,
@@ -230,8 +230,8 @@ export async function updateInvoice(formData: FormData) {
   const billingName = clean(formData.get("billingName"));
   if (!billingName) return { error: "The billed-to name cannot be blank." };
 
-  const { error } = await supabase.rpc("update_invoice", {
-    p_invoice_id: invoiceId,
+  const { error } = await supabase.rpc("update_bill", {
+    p_bill_id: invoiceId,
     p_lines: lines.data,
     p_gst_rate_bps: gst.bps,
     p_notes: clean(formData.get("notes")),
@@ -256,7 +256,7 @@ export async function issueInvoice(formData: FormData) {
 
   const invoiceId = String(formData.get("invoiceId") ?? "");
 
-  const { error } = await supabase.rpc("issue_invoice", { p_invoice_id: invoiceId });
+  const { error } = await supabase.rpc("issue_bill", { p_bill_id: invoiceId });
 
   if (error) return { error: rpcError(error, "Could not issue that bill.") };
 
@@ -271,8 +271,8 @@ export async function recordInvoicePaid(formData: FormData) {
 
   const invoiceId = String(formData.get("invoiceId") ?? "");
 
-  const { error } = await supabase.rpc("record_invoice_paid", {
-    p_invoice_id: invoiceId,
+  const { error } = await supabase.rpc("record_bill_paid", {
+    p_bill_id: invoiceId,
     p_payment_reference: clean(formData.get("paymentReference")),
   });
 
@@ -291,8 +291,8 @@ export async function voidInvoice(formData: FormData) {
   const reason = clean(formData.get("reason"));
   if (!reason) return { error: "Give a reason the customer can read." };
 
-  const { error } = await supabase.rpc("void_invoice", {
-    p_invoice_id: invoiceId,
+  const { error } = await supabase.rpc("void_bill", {
+    p_bill_id: invoiceId,
     p_reason: reason,
   });
 

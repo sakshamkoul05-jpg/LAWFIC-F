@@ -36,11 +36,11 @@ export default async function InvoicePage({ params }: PageProps<"/admin/invoices
   }
 
   const [{ data: invoiceData }, { data: lineData }] = await Promise.all([
-    supabase.from("invoices").select("*").eq("id", id).maybeSingle(),
+    supabase.from("bills").select("*").eq("id", id).maybeSingle(),
     supabase
-      .from("invoice_lines")
+      .from("bill_lines")
       .select("*")
-      .eq("invoice_id", id)
+      .eq("bill_id", id)
       .order("sort_order", { ascending: true }),
   ]);
 

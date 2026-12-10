@@ -51,7 +51,7 @@ export default async function InvoicesPage({
       : "all";
 
   const { data } = await supabase
-    .from("invoices")
+    .from("bills")
     .select("*, customers(full_name, phone)")
     .order("created_at", { ascending: false })
     .limit(LIMIT);
