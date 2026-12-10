@@ -662,3 +662,242 @@
   transform: scale(1.08);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
+
+/* ============================================================
+   Heartfelt homepage (Dec 2026 rebuild of the remembered page)
+   Scoped to .heartfelt-home — no other route is affected.
+   Warm, light, classic: ivory ground, deep green headings,
+   restrained gold accents. Explicit colours so it renders the
+   same in both themes. The admin ink/bone/brass tokens above
+   are untouched.
+   ============================================================ */
+.heartfelt-home {
+  background: #fdf8ee;
+  color: #2e2a20;
+}
+
+.heartfelt-home .hf-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: #a8790a;
+}
+
+.heartfelt-home .hf-h1 {
+  margin-top: 1rem;
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1.08;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-dear {
+  margin-top: 1.25rem;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-lede {
+  margin-top: 0.75rem;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #5c5546;
+}
+
+.heartfelt-home .hf-section {
+  padding: 3.5rem 0;
+  border-top: 1px solid #e7dcc0;
+}
+
+.heartfelt-home .hf-section:first-of-type {
+  border-top: 0;
+}
+
+.heartfelt-home .hf-h2 {
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.15;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-sub {
+  margin-top: 0.6rem;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #5c5546;
+}
+
+.heartfelt-home .hf-h3 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-body {
+  margin-top: 0.5rem;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #5c5546;
+}
+
+.heartfelt-home .hf-why-card {
+  background: #fffdf7;
+  border: 1px solid #e7dcc0;
+  border-radius: 1rem;
+  padding: 1.4rem 1.5rem;
+}
+
+.heartfelt-home .hf-service-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #e7dcc0;
+}
+
+.heartfelt-home .hf-service-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.85rem 0.25rem;
+  border-bottom: 1px solid #e7dcc0;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.heartfelt-home .hf-service-row:hover {
+  background: #f7ecd2;
+}
+
+.heartfelt-home .hf-num {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #a8790a;
+  min-width: 2rem;
+}
+
+.heartfelt-home .hf-service-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-service-label {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: #8a7f63;
+  white-space: nowrap;
+}
+
+.heartfelt-home .hf-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fffdf7;
+  border: 1px solid #e7dcc0;
+  border-radius: 1rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.heartfelt-home .hf-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(60, 45, 10, 0.12);
+}
+
+.heartfelt-home .hf-new {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1;
+  background: #a8790a;
+  color: #fff8e6;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.heartfelt-home .hf-card-visual {
+  display: grid;
+  place-items: center;
+  min-height: 9rem;
+  background: linear-gradient(135deg, #f5e6c8, #eeda9f);
+  color: #7a5c08;
+}
+
+.heartfelt-home .hf-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.2rem 1.25rem;
+}
+
+.heartfelt-home .hf-card-title {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-card-blurb {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #5c5546;
+}
+
+.heartfelt-home .hf-card-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e7dcc0;
+}
+
+.heartfelt-home .hf-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-turnaround {
+  font-size: 12.5px;
+  color: #8a7f63;
+}
+
+.heartfelt-home .hf-soon-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  background: #fffdf7;
+  border: 1px solid #e7dcc0;
+  border-radius: 0.75rem;
+  padding: 0.8rem 1rem;
+}
+
+.heartfelt-home .hf-soon-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1e3d2b;
+}
+
+.heartfelt-home .hf-soon-blurb {
+  font-size: 13px;
+  color: #5c5546;
+}
+
+.heartfelt-home .hf-soon-tag {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #a8790a;
+  background: #f5e6c8;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
