@@ -32,13 +32,25 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const { folders, missing: foldersMissing } = await loadFolders(g.supabase);
   const { services, missing: servicesMissing } = await loadServices(g.supabase);
 
+  /* Staff may open and print any bill, and may create new ones, but an
+     existing bill is admin's to change. `!== false` rather than `=== true`:
+     a null (roles migration not run yet) must not lock the page shut. */
+  const { data: mayEdit } = await g.supabase.rpc("staff_can", { capability: "invoices" });
+  const canEdit = mayEdit !== false;
+
   const initial = normalise(data.data ?? {}, data.number as string, (data.issue_date as string) ?? todayIST());
   return (
     <InvoiceEditor
       key={data.id as string}
       id={data.id as string}
       initial={initial}
-      canSave
+      canSave={canEdit}
+      saveBlockedReason={
+        canEdit
+          ? undefined
+          : "Staff accounts can create invoices, but not change a bill that already exists. Ask an admin or owner to edit this one — you can still print it or duplicate it."
+      }
+      canManage={canEdit}
       folders={folders}
       services={services}
       initialFolderId={(data.folder_id as string | null) ?? null}

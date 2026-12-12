@@ -45,6 +45,11 @@ export default async function NewInvoicePage({
   /* A folder id from a stale link points nowhere; treat it as no folder. */
   if (folderId && !folders.some((f) => f.id === folderId)) folderId = null;
 
+  /* Saving a fresh bill is allowed for staff (it is an insert); the folder
+     and services controls in the editor are shared structure, so they stay
+     behind the admin line. */
+  const { data: mayEdit } = await g.supabase.rpc("staff_can", { capability: "invoices" });
+
   return (
     <InvoiceEditor
       id={null}
@@ -55,6 +60,7 @@ export default async function NewInvoicePage({
           ? "Saving is off until the studio_invoices table is set up (run supabase/migrations/20261101090000_studio_invoices.sql in Supabase). You can still fill in the bill and print it."
           : undefined
       }
+      canManage={mayEdit !== false}
       folders={folders}
       services={services}
       initialFolderId={folderId}

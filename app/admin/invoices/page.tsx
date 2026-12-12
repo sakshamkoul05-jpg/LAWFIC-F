@@ -47,6 +47,12 @@ export default async function InvoicesPage({
   const term = q.trim().replace(/[%,()]/g, " ").slice(0, 60);
   const folderId = folder || null;
 
+  /* Staff can open, search, export and create; moving a bill between
+     folders and shaping the folder bar itself is admin's. `!== false` so a
+     null (roles migration not run yet) leaves the page as it was. */
+  const { data: mayEdit } = await supabase.rpc("staff_can", { capability: "invoices" });
+  const canManage = mayEdit !== false;
+
   const { folders, missing } = await loadFolders(supabase);
   const { counts, total } = missing ? { counts: {}, total: 0 } : await folderCounts(supabase);
   const current = folderId ? (folders.find((f) => f.id === folderId) ?? null) : null;
@@ -122,7 +128,7 @@ export default async function InvoicesPage({
         <p className="mt-8 font-mono text-[12px] text-destructive">{error.message}</p>
       ) : (
         <>
-          <FolderBar folders={folders} counts={counts} total={total} current={folderId} query={term} missing={missing} />
+          <FolderBar folders={folders} counts={counts} total={total} current={folderId} query={term} missing={missing} canManage={canManage} />
 
           <form className="mt-5 flex gap-2" action="/admin/invoices">
             <input
@@ -177,7 +183,7 @@ export default async function InvoicesPage({
                       <td className="px-4 py-3 text-foreground">{r.client_name || "—"}</td>
                       <td className="px-4 py-3 text-muted-foreground">{r.service}</td>
                       <td className="px-4 py-3">
-                        <MoveToFolder invoiceId={r.id} folderId={r.folder_id} folders={folders} />
+                        <MoveToFolder invoiceId={r.id} folderId={r.folder_id} folders={folders} canManage={canManage} />
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-foreground">{formatINR(Number(r.total_paise))}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">

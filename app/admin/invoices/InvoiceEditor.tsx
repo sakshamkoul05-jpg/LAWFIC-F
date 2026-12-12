@@ -77,6 +77,7 @@ export default function InvoiceEditor({
   initial,
   canSave,
   saveBlockedReason,
+  canManage = true,
   folders = [],
   services = [],
   initialFolderId = null,
@@ -87,6 +88,14 @@ export default function InvoiceEditor({
   initial: InvoiceData;
   canSave: boolean;
   saveBlockedReason?: string;
+  /**
+   * May this role touch what is shared or final — delete the bill, add or
+   * remove entries in the services list, make a folder. Staff can still
+   * create a bill and put it in an existing folder; they just cannot undo
+   * or restructure. Defaults to true so a caller that has not been told
+   * otherwise keeps the old, unrestricted behaviour.
+   */
+  canManage?: boolean;
   folders?: { id: string; name: string; kind: FolderKind }[];
   services?: { id: string; name: string; ratePaise: number }[];
   initialFolderId?: string | null;
@@ -307,7 +316,13 @@ export default function InvoiceEditor({
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {id && (
             <>
-              <button type="button" onClick={remove} disabled={pending} className={`${small} text-destructive`}>
+              <button
+                type="button"
+                onClick={remove}
+                disabled={pending || !canManage}
+                title={canManage ? undefined : "Only an admin or owner can delete an invoice."}
+                className={`${small} text-destructive`}
+              >
                 Delete
               </button>
               <Link href={`/admin/invoices/new?from=${id}`} className={small}>
@@ -379,7 +394,7 @@ export default function InvoiceEditor({
             <div className="mt-1 border-t border-border pt-3">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-[12.5px] font-medium text-muted-foreground">Services you offer</h3>
-                {!servicesMissing && (
+                {!servicesMissing && canManage && (
                   <button type="button" onClick={() => setShowServiceForm((v) => !v)} className={small}>
                     {showServiceForm ? "Close" : "+ Add service"}
                   </button>
@@ -418,7 +433,7 @@ export default function InvoiceEditor({
                             type="button"
                             aria-label={`Remove ${s.name} from the services list`}
                             onClick={() => removeService(s)}
-                            className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                            className={`grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-surface-2 hover:text-foreground ${canManage ? "" : "hidden"}`}
                           >
                             ✕
                           </button>
@@ -478,7 +493,13 @@ export default function InvoiceEditor({
           {!foldersMissing && (
             <Section title="Folder">
               <Field label="Keep this bill in">
-                <select value={folderId ?? ""} onChange={(e) => setFolderId(e.target.value || null)} className={input}>
+                <select
+                  value={folderId ?? ""}
+                  onChange={(e) => setFolderId(e.target.value || null)}
+                  disabled={!canManage && !!id}
+                  title={!canManage && id ? "Only an admin or owner can move a bill that already exists." : undefined}
+                  className={input}
+                >
                   <option value="">No folder</option>
                   {folders.filter((f) => f.kind === "customer").length > 0 && (
                     <optgroup label="Customer folders">
@@ -504,43 +525,45 @@ export default function InvoiceEditor({
                   )}
                 </select>
               </Field>
-              {folders.length === 0 && (
+              {folders.length === 0 && canManage && (
                 <p className="text-[12.5px] text-muted-foreground">No folders yet — make one below so this client’s bills stay together.</p>
               )}
-              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px_auto]">
-                <Field label="New folder name">
-                  <input
-                    value={newFolder.name}
-                    onChange={(e) => setNewFolder((f) => ({ ...f, name: e.target.value }))}
-                    placeholder="MV HOMES"
-                    maxLength={60}
-                    className={input}
-                  />
-                </Field>
-                <Field label="Folder for">
-                  <select
-                    value={newFolder.kind}
-                    onChange={(e) => setNewFolder((f) => ({ ...f, kind: e.target.value as FolderKind }))}
-                    className={input}
-                  >
-                    <option value="customer">A customer</option>
-                    <option value="brand">A brand</option>
-                  </select>
-                </Field>
-                <div className="pb-0.5">
-                  <button
-                    type="button"
-                    disabled={pending || !newFolder.name.trim()}
-                    onClick={() => {
-                      createFolder(newFolder.name.trim(), newFolder.kind);
-                      setNewFolder((f) => ({ ...f, name: "" }));
-                    }}
-                    className={`${small} h-[38px]`}
-                  >
-                    Create & select
-                  </button>
+              {canManage && (
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px_auto]">
+                  <Field label="New folder name">
+                    <input
+                      value={newFolder.name}
+                      onChange={(e) => setNewFolder((f) => ({ ...f, name: e.target.value }))}
+                      placeholder="MV HOMES"
+                      maxLength={60}
+                      className={input}
+                    />
+                  </Field>
+                  <Field label="Folder for">
+                    <select
+                      value={newFolder.kind}
+                      onChange={(e) => setNewFolder((f) => ({ ...f, kind: e.target.value as FolderKind }))}
+                      className={input}
+                    >
+                      <option value="customer">A customer</option>
+                      <option value="brand">A brand</option>
+                    </select>
+                  </Field>
+                  <div className="pb-0.5">
+                    <button
+                      type="button"
+                      disabled={pending || !newFolder.name.trim()}
+                      onClick={() => {
+                        createFolder(newFolder.name.trim(), newFolder.kind);
+                        setNewFolder((f) => ({ ...f, name: "" }));
+                      }}
+                      className={`${small} h-[38px]`}
+                    >
+                      Create & select
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </Section>
           )}
 

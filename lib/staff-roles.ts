@@ -21,6 +21,14 @@ export type Capability =
   | "view"
   /** Change orders, customers, content, categories, jobs. */
   | "operate"
+  /**
+   * Change or delete invoices, folders and the services list.
+   *
+   * Staff may still *create* an invoice — the insert path asks for `operate`.
+   * It is the altering and removing of a bill that has been issued that
+   * belongs to admin and owner.
+   */
+  | "invoices"
   /** Change site settings. */
   | "settings"
   /** Add, change and remove people. */
@@ -37,6 +45,7 @@ export const ROLE_RANK: Record<StaffRole, number> = {
 const REQUIRED: Record<Capability, number> = {
   view: 10,
   operate: 20,
+  invoices: 30,
   settings: 30,
   people: 40,
 };
@@ -62,7 +71,7 @@ export const ROLES: {
     role: "staff",
     label: "Staff",
     description:
-      "The day-to-day work: orders, customers, content, categories and jobs. Cannot change site settings or people.",
+      "The day-to-day work: orders, customers, content, categories and jobs, and creating invoices. Cannot change site settings or people, and cannot edit or delete a bill once it exists.",
   },
   {
     role: "guest",

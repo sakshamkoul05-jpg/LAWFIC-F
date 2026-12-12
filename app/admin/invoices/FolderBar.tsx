@@ -32,6 +32,7 @@ export default function FolderBar({
   current,
   query,
   missing,
+  canManage = true,
 }: {
   folders: Folder[];
   counts: Record<string, number>;
@@ -42,6 +43,8 @@ export default function FolderBar({
   query: string;
   /** The folders table has not been created yet (migration not run). */
   missing: boolean;
+  /** Staff may browse folders but not make, rename or delete one. */
+  canManage?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -124,9 +127,11 @@ export default function FolderBar({
         </Link>
         {folders.filter((f) => f.kind === "customer").map(link)}
         {folders.filter((f) => f.kind === "brand").map(link)}
-        <button type="button" onClick={() => { setCreating((v) => !v); setRenaming(false); setName(""); }} disabled={pending} className={`${small} border-dashed`}>
-          + New folder
-        </button>
+        {canManage && (
+          <button type="button" onClick={() => { setCreating((v) => !v); setRenaming(false); setName(""); }} disabled={pending} className={`${small} border-dashed`}>
+            + New folder
+          </button>
+        )}
       </div>
 
       {msg && (
@@ -163,25 +168,29 @@ export default function FolderBar({
           <span className="text-[12.5px] text-muted-foreground">
             {here.kind === "customer" ? "Customer" : "Brand"} folder · {counts[here.id] ?? 0} invoice{(counts[here.id] ?? 0) === 1 ? "" : "s"} · opened from the bar
           </span>
-          <button
-            type="button"
-            onClick={() => { setRenaming((v) => !v); setName(here.name); setKind(here.kind); }}
-            disabled={pending}
-            className="text-[12.5px] text-primary hover:underline"
-          >
-            {renaming ? "Close" : "Rename"}
-          </button>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => {
-              if (window.confirm(`Delete the folder “${here.name}”? The invoices inside stay, just outside a folder.`))
-                run(() => deleteFolder(here.id), () => router.push(href(null)));
-            }}
-            className="text-[12.5px] text-destructive hover:underline"
-          >
-            Delete folder
-          </button>
+          {canManage && (
+            <>
+              <button
+                type="button"
+                onClick={() => { setRenaming((v) => !v); setName(here.name); setKind(here.kind); }}
+                disabled={pending}
+                className="text-[12.5px] text-primary hover:underline"
+              >
+                {renaming ? "Close" : "Rename"}
+              </button>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  if (window.confirm(`Delete the folder “${here.name}”? The invoices inside stay, just outside a folder.`))
+                    run(() => deleteFolder(here.id), () => router.push(href(null)));
+                }}
+                className="text-[12.5px] text-destructive hover:underline"
+              >
+                Delete folder
+              </button>
+            </>
+          )}
           {renaming && (
             <form onSubmit={rename} className="flex flex-wrap items-center gap-2">
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={`${input} w-56`} />

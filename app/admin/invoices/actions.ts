@@ -83,6 +83,22 @@ async function operator() {
 }
 
 /**
+ * Changing or removing what already exists — an issued bill, a folder, an
+ * entry in the services list. Creating a brand-new bill only needs
+ * `operator()`: staff generate invoices all day, but a bill that exists is
+ * admin's call to alter or delete, and the database enforces the same line
+ * through the `invoices` capability in the RLS policies.
+ */
+async function editor() {
+  const gate = await operator();
+  if ("error" in gate) return gate;
+  const { data: can } = await gate.supabase.rpc("staff_can", { capability: "invoices" });
+  if (can === false)
+    return { error: "Staff accounts can create invoices, but not change or delete one that already exists. Ask an admin or owner." };
+  return gate;
+}
+
+/**
  * Saving an invoice keeps its folder beside it. The folder is a column and
  * not part of the bill's JSON: moving every bill in a folder is then one
  * rename, not a rewrite of every row.
@@ -92,7 +108,9 @@ export async function saveInvoice(id: string | null, input: InvoiceData, folderI
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Some details are not valid." };
   const data = parsed.data as InvoiceData;
 
-  const gate = await operator();
+  /* A new bill is a create; a bill with an id already exists, and changing
+     it is the editor's gate rather than the operator's. */
+  const gate = id ? await editor() : await operator();
   if ("error" in gate) return { ok: false, error: gate.error };
 
   const row = {
@@ -122,7 +140,7 @@ export async function saveInvoice(id: string | null, input: InvoiceData, folderI
 }
 
 export async function deleteInvoice(id: string): Promise<{ ok: boolean; error?: string }> {
-  const gate = await operator();
+  const gate = await editor();
   if ("error" in gate) return { ok: false, error: gate.error };
   const { error } = await gate.supabase.from("studio_invoices").delete().eq("id", id);
   if (error) return { ok: false, error: describeWriteError(error.message) };
@@ -149,7 +167,7 @@ export async function saveFolder(id: string | null, name: string, kind: FolderKi
   const k = folderKind.safeParse(kind);
   if (!k.success) return { ok: false, error: "A folder is either for a customer or for a brand." };
 
-  const gate = await operator();
+  const gate = await editor();
   if ("error" in gate) return { ok: false, error: gate.error };
 
   const row = { name: n.data, kind: k.data };
@@ -172,7 +190,7 @@ export async function saveFolder(id: string | null, name: string, kind: FolderKi
 
 /** Folders never take their bills with them: the foreign key sets those loose. */
 export async function deleteFolder(id: string): Promise<{ ok: boolean; error?: string }> {
-  const gate = await operator();
+  const gate = await editor();
   if ("error" in gate) return { ok: false, error: gate.error };
   const { error } = await gate.supabase.from("studio_invoice_folders").delete().eq("id", id);
   if (error) return { ok: false, error: describeWriteError(error.message) };
@@ -182,7 +200,7 @@ export async function deleteFolder(id: string): Promise<{ ok: boolean; error?: s
 
 /** Move one bill into a folder, or out of one (null). */
 export async function setInvoiceFolder(invoiceId: string, folderId: string | null): Promise<{ ok: boolean; error?: string }> {
-  const gate = await operator();
+  const gate = await editor();
   if ("error" in gate) return { ok: false, error: gate.error };
   const { error } = await gate.supabase.from("studio_invoices").update({ folder_id: folderId || null }).eq("id", invoiceId);
   if (error) return { ok: false, error: describeWriteError(error.message) };
@@ -203,7 +221,7 @@ export async function saveService(id: string | null, name: string, rateRupees: n
     return { ok: false, error: "That price is not a number this bill can carry." };
   const ratePaise = Math.round(rate * 100);
 
-  const gate = await operator();
+  const gate = await editor();
   if ("error" in gate) return { ok: false, error: gate.error };
 
   const row = { name: n.data, rate_paise: ratePaise };
@@ -224,7 +242,7 @@ export async function saveService(id: string | null, name: string, rateRupees: n
 }
 
 export async function deleteService(id: string): Promise<{ ok: boolean; error?: string }> {
-  const gate = await operator();
+  const gate = await editor();
   if ("error" in gate) return { ok: false, error: gate.error };
   const { error } = await gate.supabase.from("studio_services").delete().eq("id", id);
   if (error) return { ok: false, error: describeWriteError(error.message) };

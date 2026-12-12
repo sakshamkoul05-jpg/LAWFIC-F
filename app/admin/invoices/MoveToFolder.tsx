@@ -16,10 +16,13 @@ export default function MoveToFolder({
   invoiceId,
   folderId,
   folders,
+  canManage = true,
 }: {
   invoiceId: string;
   folderId: string | null;
   folders: Folder[];
+  /** Staff may see which folder a bill is in but not move it. */
+  canManage?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -35,7 +38,8 @@ export default function MoveToFolder({
     <select
       aria-label="Folder"
       value={folderId ?? ""}
-      disabled={pending}
+      disabled={pending || !canManage}
+      title={canManage ? undefined : "Only an admin or owner can move an invoice."}
       onChange={(e) => {
         const next = e.target.value || null;
         start(async () => {

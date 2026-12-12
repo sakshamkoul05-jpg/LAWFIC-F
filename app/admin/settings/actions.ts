@@ -62,6 +62,13 @@ export async function saveSetting(key: string, value: unknown): Promise<Result> 
   const gate = await staffClient();
   if ("error" in gate) return { ok: false, error: gate.error };
 
+  /* Being staff is not enough: the page hides the form from anyone below
+     admin, and this is where that promise is kept. `=== false` rather than
+     `!may` — a null means the roles migration has not run, and refusing
+     everyone then would be worse than the old behaviour. */
+  const { data: mayEdit } = await gate.supabase.rpc("staff_can", { capability: "settings" });
+  if (mayEdit === false) return { ok: false, error: "Only an admin or owner can change these settings." };
+
   /* An unknown key would insert a row nothing reads — a setting that appears
      to save and then does nothing, which is the most confusing outcome
      available on a settings page. */
