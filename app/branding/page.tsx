@@ -10,6 +10,7 @@ import Showreel from "@/components/branding/Showreel";
 import ServiceReel from "@/components/branding/ServiceReel";
 import GrowthSection from "@/components/branding/GrowthSection";
 import KineticBand from "@/components/branding/KineticBand";
+import ClientSystems from "@/components/branding/ClientSystems";
 import Stage from "@/components/branding/Stage";
 import Reveal from "@/components/ui/Reveal";
 import { INTRO_SEEN_SCRIPT, PROCESS, quoteMessage, whatsappHref } from "@/lib/branding";
@@ -19,13 +20,14 @@ import { INTRO_SEEN_SCRIPT, PROCESS, quoteMessage, whatsappHref } from "@/lib/br
  * portfolios: the claim in big type, then the work as an index you can hover
  * through, a paragraph that reads itself as you scroll, the services as one
  * list, the channels businesses ask for by name (Meta ads, Google ads, SEO,
- * local search), how a project runs, the quote, and a close in reverse
- * colours.
+ * local search), the two systems that run after the work is won (CRM and
+ * reviews), how a project runs, the quote, and a close in reverse colours.
  *
  * The menu's anchors (#web-apps, #marketing, #photoshoot, #leads, #saas, #work,
  * #quote and the older #static-site, #apps, #advertising …) all still land,
  * as do the channel anchors on the growth section (#meta-ads, #google-ads,
- * #seo, #local-search).
+ * #seo, #local-search) and the system sections (#crm-section,
+ * #reviews-section).
  */
 
 export const metadata: Metadata = {
@@ -102,6 +104,9 @@ export default function BrandingPage() {
 
       {/* the loud bit: everything the studio does, sliding past sideways */}
       <KineticBand />
+
+      {/* the two systems that run after the work is won: CRM, then reviews */}
+      <ClientSystems />
 
       <section className="border-t border-border">
         <div className={`${WRAP} py-24 sm:py-32`}>
