@@ -6,10 +6,11 @@ import { useProfile } from "@/components/profile/ProfileProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 /**
- * The logo quick icon bar — the client's row of eighteen, in their order and
- * with their labels, from "Saksham Sir Home Page Work.xlsx":
+ * The logo quick icon bar — the client's row from "Saksham Sir Home Page
+ * Work.xlsx", in their order and with their labels, plus Branding slipped in
+ * after Theme at the studio's request (their own tab, into /branding):
  *
- *   Theme · Partnership · Membership · My Network · Best Offer ·
+ *   Theme · Branding · Partnership · Membership · My Network · Best Offer ·
  *   Gift Voucher & Cupon · My Add & Subscription · Aakhri Umeed ·
  *   Lawfic Pay Later · Lawfic Wallet · <Name> Money · Investment ·
  *   Instant Help · Lawfic Expert · Suggestion · Lawfic Store · Favourite ·
@@ -29,6 +30,25 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 type Action = { label: string; href: string; icon: React.ReactNode };
 
 const ACTIONS: Action[] = [
+  {
+    label: "Branding",
+    href: "/branding",
+    icon: (
+      <>
+        {/* A paint palette: the colours are the dots, the hole is cut with
+            even-odd so it shows whatever the header's background is. */}
+        <path
+          d="M16 3a13 13 0 1 0 0 26 13 13 0 0 0 0-26Zm3.5 13.6a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2Z"
+          fill="#F2C94C"
+          fillRule="evenodd"
+        />
+        <circle cx="10.5" cy="11.5" r="2.4" fill="#E1543B" />
+        <circle cx="16.5" cy="9" r="2.4" fill="#2D6CB5" />
+        <circle cx="22.5" cy="12" r="2.4" fill="#7E57C2" />
+        <circle cx="9.5" cy="18.5" r="2.4" fill="#3BA6A0" />
+      </>
+    ),
+  },
   {
     label: "Partnership",
     href: "/partner",
