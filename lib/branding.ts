@@ -200,17 +200,26 @@ export type SiteProject = {
   shot?: string;
 };
 
+/**
+ * The sites, each with its screenshot pinned under /public/work.
+ *
+ * Pinned rather than left to mShots: the three Vercel-hosted ones (lawfic,
+ * korahouse, kashmirculturaltrust) come back from the live capture service as
+ * error pages, and one entry pointed at a domain that no longer resolves. A
+ * committed JPEG cannot rot that way. To refresh one, re-shoot the homepage
+ * in headless Chrome at 1000×640 and convert to JPEG in /public/work.
+ */
 export const SITES: SiteProject[] = [
-  { domain: "shop.doodhvalefarms.com", url: "https://shop.doodhvalefarms.com", kind: "E-commerce", line: "Farm ghee, oils and pantry staples, sold direct." },
-  { domain: "guleri.com", url: "https://guleri.com", kind: "Fashion store", line: "Ethnic and western women's clothing online." },
-  { domain: "garuda-ss.com", url: "https://garuda-ss.com", kind: "Fashion label", line: "Studio-made apparel, utility wear to experimental fashion." },
-  { domain: "proutjournal.com", url: "https://proutjournal.com", kind: "Publishing", line: "A magazine on cooperative economics and Neo-Humanism." },
-  { domain: "pahadtrust.org", url: "https://pahadtrust.org", kind: "Non-profit", line: "Development work in the hills." },
-  { domain: "dashmeshtraders.com", url: "https://dashmeshtraders.com", kind: "Agri-trading", line: "A Punjab farm and trading agency for wheat, rice and pulses." },
-  { domain: "jibhiadventure.com", url: "https://jibhiadventure.com", kind: "Travel", line: "Himalayan stays, treks and packages in Jibhi." },
-  { domain: "lawfic.pro", url: "https://lawfic.pro", kind: "Platform", line: "This site — registrations, compliance and a prepaid wallet." },
-  { domain: "kashmircultural.in", url: "https://kashmircultural.in", kind: "Crafts store", line: "Kashmiri crafts and culture." },
-  { domain: "korahouse.in", url: "https://korahouse.in", kind: "Hospitality", line: "A guesthouse in McLeodganj." },
+  { domain: "shop.doodhvalefarms.com", url: "https://shop.doodhvalefarms.com", kind: "E-commerce", line: "Farm ghee, oils and pantry staples, sold direct.", shot: "/work/doodhvale.jpg" },
+  { domain: "guleri.com", url: "https://guleri.com", kind: "Fashion store", line: "Ethnic and western women's clothing online.", shot: "/work/guleri.jpg" },
+  { domain: "garuda-ss.com", url: "https://garuda-ss.com", kind: "Fashion label", line: "Studio-made apparel, utility wear to experimental fashion.", shot: "/work/garuda.jpg" },
+  { domain: "proutjournal.com", url: "https://proutjournal.com", kind: "Publishing", line: "A magazine on cooperative economics and Neo-Humanism.", shot: "/work/proutjournal.jpg" },
+  { domain: "pahadtrust.org", url: "https://pahadtrust.org", kind: "Non-profit", line: "Development work in the hills.", shot: "/work/pahadtrust.jpg" },
+  { domain: "dashmeshtraders.com", url: "https://dashmeshtraders.com", kind: "Agri-trading", line: "A Punjab farm and trading agency for wheat, rice and pulses.", shot: "/work/dashmesh.jpg" },
+  { domain: "jibhiadventure.com", url: "https://jibhiadventure.com", kind: "Travel", line: "Himalayan stays, treks and packages in Jibhi.", shot: "/work/jibhi.jpg" },
+  { domain: "lawfic.pro", url: "https://lawfic.pro", kind: "Platform", line: "This site — registrations, compliance and a prepaid wallet.", shot: "/work/lawfic.jpg" },
+  { domain: "kashmirculturaltrust.in", url: "https://www.kashmirculturaltrust.in", kind: "Crafts store", line: "Kashmiri crafts and culture.", shot: "/work/kashmirculturaltrust.jpg" },
+  { domain: "korahouse.in", url: "https://www.korahouse.in", kind: "Hospitality", line: "A guesthouse in McLeodganj.", shot: "/work/korahouse.jpg" },
 ];
 
 /**
